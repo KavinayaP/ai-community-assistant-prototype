@@ -104,6 +104,7 @@ def generate_response(question, profile):
         response += doc["content"]
 
         return response
+        
 
 
     # -----------------------------------
@@ -146,10 +147,14 @@ def generate_response(question, profile):
             answer = simplify_text(answer)
 
         return answer
+    ai = bedrock_answer(question)
+    if ai:
+        return ai
 
 
     # -----------------------------------
     # Default Response
     # -----------------------------------
+
 
     return "Ask about government schemes, eligibility, or compare schemes."
