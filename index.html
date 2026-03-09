@@ -20,10 +20,7 @@ body{
 height:100vh;
 display:flex;
 background:linear-gradient(120deg,#4f46e5,#9333ea);
-overflow:hidden;
 }
-
-/* Sidebar */
 
 .sidebar{
 width:260px;
@@ -45,7 +42,6 @@ font-weight:600;
 
 .logo img{
 width:32px;
-height:32px;
 }
 
 .menu{
@@ -59,14 +55,11 @@ margin-top:20px;
 padding:10px;
 border-radius:6px;
 cursor:pointer;
-transition:0.2s;
 }
 
 .menu div:hover{
 background:#374151;
 }
-
-/* Main */
 
 .main{
 flex:1;
@@ -75,23 +68,13 @@ flex-direction:column;
 background:#f9fafb;
 }
 
-/* Topbar */
-
 .topbar{
 padding:15px 20px;
 background:white;
 border-bottom:1px solid #eee;
 display:flex;
 justify-content:space-between;
-align-items:center;
 }
-
-.lang{
-padding:6px;
-border-radius:6px;
-}
-
-/* Chat */
 
 .chat{
 flex:1;
@@ -102,11 +85,8 @@ flex-direction:column;
 gap:15px;
 }
 
-/* Message */
-
 .message{
 display:flex;
-animation:fadeIn 0.3s ease;
 }
 
 .user{
@@ -122,7 +102,6 @@ padding:12px 16px;
 border-radius:12px;
 max-width:60%;
 font-size:14px;
-line-height:1.5;
 }
 
 .user .bubble{
@@ -134,42 +113,6 @@ color:white;
 background:#e5e7eb;
 color:#111;
 }
-
-/* Typing */
-
-.typing{
-display:flex;
-gap:5px;
-}
-
-.typing span{
-width:6px;
-height:6px;
-background:#999;
-border-radius:50%;
-animation:blink 1s infinite;
-}
-
-.typing span:nth-child(2){
-animation-delay:0.2s;
-}
-
-.typing span:nth-child(3){
-animation-delay:0.4s;
-}
-
-@keyframes blink{
-0%{opacity:0.2}
-50%{opacity:1}
-100%{opacity:0.2}
-}
-
-@keyframes fadeIn{
-from{opacity:0; transform:translateY(10px)}
-to{opacity:1; transform:translateY(0)}
-}
-
-/* Input area */
 
 .input-area{
 display:flex;
@@ -191,7 +134,6 @@ border:none;
 padding:10px 14px;
 border-radius:8px;
 cursor:pointer;
-font-size:16px;
 }
 
 .send{
@@ -210,8 +152,6 @@ color:white;
 
 <body>
 
-<!-- Sidebar -->
-
 <div class="sidebar">
 
 <div class="logo">
@@ -228,15 +168,13 @@ AI Community Assist
 </div>
 
 
-<!-- Main -->
-
 <div class="main">
 
 <div class="topbar">
 
 <div>Government Scheme AI</div>
 
-<select id="language" class="lang">
+<select id="language">
 <option value="en-IN">English</option>
 <option value="ta-IN">Tamil</option>
 </select>
@@ -262,6 +200,9 @@ AI Community Assist
 
 <script>
 
+const API_URL="https://YOUR-VERCEL-LINK.vercel.app"
+
+
 async function ask(){
 
 const input=document.getElementById("question")
@@ -279,19 +220,11 @@ chat.innerHTML+=`
 
 input.value=""
 
-const typing=`
-<div class="message bot" id="typing">
-<div class="bubble typing">
-<span></span><span></span><span></span>
-</div>
-</div>
-`
-
-chat.innerHTML+=typing
-
 chat.scrollTop=chat.scrollHeight
 
-const res=await fetch("/ask",{
+try{
+
+const res=await fetch(API_URL+"/ask",{
 
 method:"POST",
 
@@ -308,8 +241,6 @@ profile:{}
 
 const data=await res.json()
 
-document.getElementById("typing").remove()
-
 chat.innerHTML+=`
 <div class="message bot">
 <div class="bubble">${data.answer}</div>
@@ -317,51 +248,3 @@ chat.innerHTML+=`
 `
 
 chat.scrollTop=chat.scrollHeight
-
-speak(data.answer)
-
-}
-
-
-function startVoice(){
-
-if(!('webkitSpeechRecognition' in window)){
-alert("Voice not supported")
-return
-}
-
-const recognition=new webkitSpeechRecognition()
-
-recognition.lang=document.getElementById("language").value
-
-recognition.start()
-
-recognition.onresult=function(event){
-
-const transcript=event.results[0][0].transcript
-
-document.getElementById("question").value=transcript
-
-ask()
-
-}
-
-}
-
-
-function speak(text){
-
-const speech=new SpeechSynthesisUtterance(text)
-
-speech.lang=document.getElementById("language").value
-
-speech.rate=1
-
-window.speechSynthesis.speak(speech)
-
-}
-
-</script>
-
-</body>
-</html>
